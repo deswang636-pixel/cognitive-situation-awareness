@@ -1,0 +1,72 @@
+name: Database outage
+services:
+  - id: database
+    name: Orders Database
+    criticality: 1.2
+  - id: payments
+    name: Payments API
+    dependencies:
+      - database
+    criticality: 1.1
+  - id: checkout
+    name: Checkout Service
+    dependencies:
+      - payments
+    criticality: 1.0
+  - id: web
+    name: Web Frontend
+    dependencies:
+      - checkout
+    criticality: 0.8
+observations:
+  - service_id: database
+    type: availability
+    severity: 0.9
+    message: Database availability is degraded.
+    timestamp: 1.0
+  - service_id: payments
+    type: error_rate
+    severity: 0.7
+    message: Payment errors increased after database alerts.
+    timestamp: 2.0
+expected:
+  belief_evolution:
+    - step: 1
+      belief_state:
+        database: 0.9
+        payments: 0.225
+        checkout: 0.225
+        web: 0.225
+    - step: 2
+      belief_state:
+        database: 1.0
+        payments: 0.925
+        checkout: 0.4
+        web: 0.4
+  hypotheses:
+    - step: 1
+      top:
+        - database
+        - payments
+        - checkout
+    - step: 2
+      top:
+        - database
+        - payments
+        - checkout
+  projections:
+    - step: 1
+      projected_impacts:
+        database:
+          - checkout
+          - payments
+          - web
+    - step: 2
+      projected_impacts:
+        database:
+          - checkout
+          - payments
+          - web
+        payments:
+          - checkout
+          - web

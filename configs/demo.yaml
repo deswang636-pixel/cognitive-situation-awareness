@@ -1,0 +1,9 @@
+# Placeholder configuration for a future SAMP experiment runner.
+experiment:
+  name: demo
+  scenario_id: demo
+  duration_seconds: 60
+
+model:
+  cue_normalization: minmax
+  projection_horizon_seconds: 10

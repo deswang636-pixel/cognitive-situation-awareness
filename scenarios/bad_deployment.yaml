@@ -1,0 +1,99 @@
+name: Bad deployment
+services:
+  - id: deployment_controller
+    name: Deployment Controller
+    criticality: 1.8
+  - id: database
+    name: Orders Database
+    criticality: 1.2
+  - id: payments
+    name: Payments API
+    dependencies:
+      - database
+      - deployment_controller
+    criticality: 1.1
+  - id: checkout
+    name: Checkout Service
+    dependencies:
+      - payments
+      - deployment_controller
+    criticality: 1.0
+  - id: web
+    name: Web Frontend
+    dependencies:
+      - checkout
+    criticality: 0.8
+observations:
+  - service_id: checkout
+    type: error_rate
+    severity: 0.7
+    message: Checkout errors begin shortly after rollout.
+    timestamp: 1.0
+  - service_id: payments
+    type: error_rate
+    severity: 0.6
+    message: Payment errors appear in the same release window.
+    timestamp: 2.0
+  - service_id: checkout
+    type: availability
+    severity: 0.0
+    message: Checkout health check is currently normal.
+    timestamp: 3.0
+expected:
+  belief_evolution:
+    - step: 1
+      belief_state:
+        deployment_controller: 0.42
+        database: 0.42
+        payments: 0.42
+        checkout: 0.7
+        web: 0.175
+    - step: 2
+      belief_state:
+        deployment_controller: 0.78
+        database: 0.78
+        payments: 1.0
+        checkout: 0.85
+        web: 0.325
+    - step: 3
+      belief_state:
+        deployment_controller: 0.78
+        database: 0.78
+        payments: 1.0
+        checkout: 0.35
+        web: 0.325
+  hypotheses:
+    - step: 1
+      top:
+        - deployment_controller
+        - database
+        - checkout
+    - step: 2
+      top:
+        - deployment_controller
+        - payments
+        - database
+    - step: 3
+      top:
+        - deployment_controller
+        - payments
+        - database
+  projections:
+    - step: 1
+      projected_impacts:
+        checkout:
+          - web
+    - step: 2
+      projected_impacts:
+        checkout:
+          - web
+        payments:
+          - checkout
+          - web
+    - step: 3
+      projected_impacts:
+        checkout:
+          - web
+        payments:
+          - checkout
+          - web

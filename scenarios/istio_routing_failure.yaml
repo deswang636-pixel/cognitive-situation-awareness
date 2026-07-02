@@ -1,0 +1,72 @@
+name: Istio routing failure
+services:
+  - id: istio
+    name: Istio Service Mesh
+    criticality: 1.8
+  - id: database
+    name: Orders Database
+    criticality: 1.2
+  - id: payments
+    name: Payments API
+    dependencies:
+      - database
+    criticality: 1.1
+  - id: checkout
+    name: Checkout Service
+    dependencies:
+      - payments
+      - istio
+    criticality: 1.0
+  - id: web
+    name: Web Frontend
+    dependencies:
+      - checkout
+    criticality: 0.8
+observations:
+  - service_id: checkout
+    type: availability
+    severity: 0.8
+    message: Checkout intermittently returns unavailable responses.
+    timestamp: 1.0
+  - service_id: web
+    type: latency
+    severity: 0.6
+    message: Web requests stall while routing to checkout.
+    timestamp: 2.0
+expected:
+  belief_evolution:
+    - step: 1
+      belief_state:
+        istio: 0.48
+        database: 0.48
+        payments: 0.48
+        checkout: 0.8
+        web: 0.2
+    - step: 2
+      belief_state:
+        istio: 0.84
+        database: 0.84
+        payments: 0.84
+        checkout: 1.0
+        web: 0.8
+  hypotheses:
+    - step: 1
+      top:
+        - istio
+        - checkout
+        - database
+    - step: 2
+      top:
+        - istio
+        - database
+        - payments
+  projections:
+    - step: 1
+      projected_impacts:
+        checkout:
+          - web
+    - step: 2
+      projected_impacts:
+        checkout:
+          - web
+        web: []

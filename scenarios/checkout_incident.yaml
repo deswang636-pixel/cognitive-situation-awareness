@@ -1,0 +1,31 @@
+name: Checkout latency incident
+services:
+  - id: database
+    name: Orders Database
+    criticality: 1.2
+  - id: payments
+    name: Payments API
+    dependencies:
+      - database
+    criticality: 1.1
+  - id: checkout
+    name: Checkout Service
+    dependencies:
+      - payments
+    criticality: 1.0
+  - id: web
+    name: Web Frontend
+    dependencies:
+      - checkout
+    criticality: 0.8
+observations:
+  - service_id: checkout
+    type: latency
+    severity: 0.7
+    message: Checkout requests are slow.
+    timestamp: 1.0
+  - service_id: payments
+    type: error_rate
+    severity: 0.8
+    message: Payment authorization errors increased.
+    timestamp: 2.0

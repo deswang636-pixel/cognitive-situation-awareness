@@ -1,0 +1,112 @@
+name: Network partition
+services:
+  - id: network
+    name: Cluster Network
+    criticality: 1.6
+  - id: database
+    name: Orders Database
+    dependencies:
+      - network
+    criticality: 1.2
+  - id: cache
+    name: Session Cache
+    dependencies:
+      - network
+    criticality: 1.0
+  - id: payments
+    name: Payments API
+    dependencies:
+      - database
+    criticality: 1.1
+  - id: checkout
+    name: Checkout Service
+    dependencies:
+      - payments
+      - cache
+    criticality: 1.0
+  - id: web
+    name: Web Frontend
+    dependencies:
+      - checkout
+    criticality: 0.8
+observations:
+  - service_id: checkout
+    type: error_rate
+    severity: 0.6
+    message: Checkout reports intermittent dependency errors.
+    timestamp: 1.0
+  - service_id: cache
+    type: availability
+    severity: 0.7
+    message: Session cache is intermittently unavailable.
+    timestamp: 2.0
+  - service_id: database
+    type: latency
+    severity: 0.5
+    message: Database queries show elevated latency.
+    timestamp: 3.0
+expected:
+  belief_evolution:
+    - step: 1
+      belief_state:
+        network: 0.36
+        database: 0.36
+        cache: 0.36
+        payments: 0.36
+        checkout: 0.6
+        web: 0.15
+    - step: 2
+      belief_state:
+        network: 0.78
+        database: 0.36
+        cache: 1.0
+        payments: 0.36
+        checkout: 0.775
+        web: 0.325
+    - step: 3
+      belief_state:
+        network: 1.0
+        database: 0.86
+        cache: 1.0
+        payments: 0.485
+        checkout: 0.9
+        web: 0.45
+  hypotheses:
+    - step: 1
+      top:
+        - network
+        - database
+        - checkout
+    - step: 2
+      top:
+        - network
+        - cache
+        - checkout
+    - step: 3
+      top:
+        - network
+        - database
+        - cache
+  projections:
+    - step: 1
+      projected_impacts:
+        checkout:
+          - web
+    - step: 2
+      projected_impacts:
+        checkout:
+          - web
+        cache:
+          - checkout
+          - web
+    - step: 3
+      projected_impacts:
+        checkout:
+          - web
+        cache:
+          - checkout
+          - web
+        database:
+          - checkout
+          - payments
+          - web
