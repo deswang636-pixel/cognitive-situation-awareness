@@ -42,6 +42,17 @@ The prototype avoids machine learning. It uses deterministic rules:
 - typed `Evidence` records preserve the situation-awareness stage, rule, delta,
   timestamp, and source cue behind each belief change.
 
+## Mapping Cognitive Science to System Components
+
+| Cognitive Science Concept | Prototype Component |
+|---------------------------|---------------------|
+| CRUM | Explicit representations and computational rules |
+| Mental Models | DependencyGraph |
+| Situation Awareness | SituationAwarenessState |
+| Problem Solving | HypothesisGenerator |
+| Explainability | Evidence |
+| Belief Revision | BeliefState |
+
 ## Situation-Awareness Mapping
 
 - Perception: `SituationAwarenessState.perceive()` records observations as cues
