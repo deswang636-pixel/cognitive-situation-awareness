@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Coach Dashboard{% endblock %}
+{% block content %}
+<h1>Coach Dashboard</h1>
+<table>
+  <tr><th>Class</th><th>Topic</th><th>Starts</th><th>Roster</th></tr>
+  {% for session_event in sessions %}
+    <tr>
+      <td>{{ session_event.class_group.name }}</td>
+      <td>{{ session_event.topic }}</td>
+      <td>{{ session_event.starts_at }}</td>
+      <td><a href="{{ url_for('coach.roster', session_id=session_event.id) }}">Roster</a></td>
+    </tr>
+  {% endfor %}
+</table>
+<p><a href="{{ url_for('coach.attendance_history') }}">Attendance history</a></p>
+{% endblock %}

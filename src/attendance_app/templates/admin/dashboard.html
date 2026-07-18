@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+<ul>
+  <li>Coaches: {{ counts.coaches }}</li>
+  <li>Students: {{ counts.students }}</li>
+  <li>Classes: {{ counts.classes }}</li>
+  <li>Sessions: {{ counts.sessions }}</li>
+</ul>
+<p>
+  <a href="{{ url_for('admin.coaches') }}">Manage coaches</a> |
+  <a href="{{ url_for('admin.students') }}">Manage students</a> |
+  <a href="{{ url_for('admin.classes') }}">Manage classes</a> |
+  <a href="{{ url_for('admin.sessions') }}">Schedule sessions</a> |
+  <a href="{{ url_for('admin.notifications') }}">Notifications</a>
+</p>
+{% endblock %}

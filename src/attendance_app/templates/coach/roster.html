@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Roster{% endblock %}
+{% block content %}
+<h1>Roster: {{ session_event.topic }}</h1>
+<table>
+  <tr><th>Student</th><th>Status</th><th>Action</th></tr>
+  {% for enrollment in enrollments %}
+    {% set record = attendance.get(enrollment.student.id) %}
+    <tr>
+      <td>{{ enrollment.student.full_name }}</td>
+      <td>{{ record.status if record else 'unrecorded' }}</td>
+      <td>
+        <form method="post" action="{{ url_for('coach.record_attendance', session_id=session_event.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="student_id" value="{{ enrollment.student.id }}">
+          <select name="status">
+            {% for status in statuses %}<option value="{{ status }}">{{ status }}</option>{% endfor %}
+          </select>
+          <button type="submit">Save</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

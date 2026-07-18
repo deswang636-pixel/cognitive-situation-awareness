@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+<table>
+  <tr><th>Type</th><th>Student</th><th>Email</th><th>Subject</th><th>Body</th></tr>
+  {% for log in logs %}
+    <tr>
+      <td>{{ log.notification_type }}</td>
+      <td>{{ log.student.full_name }}</td>
+      <td>{{ log.recipient_email }}</td>
+      <td>{{ log.subject }}</td>
+      <td>{{ log.body }}</td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

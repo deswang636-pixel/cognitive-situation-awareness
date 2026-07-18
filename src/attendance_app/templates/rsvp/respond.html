@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}RSVP{% endblock %}
+{% block content %}
+<h1>RSVP</h1>
+<p>{{ student.full_name }}, please respond for {{ session_event.topic }}.</p>
+<p>Current response: {{ rsvp.status }}</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for status in statuses %}
+    <label><input type="radio" name="status" value="{{ status }}" required> {{ status }}</label><br>
+  {% endfor %}
+  <button type="submit">Save RSVP</button>
+</form>
+{% endblock %}

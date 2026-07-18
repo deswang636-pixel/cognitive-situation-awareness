@@ -33,9 +33,7 @@ class HypothesisGenerator:
             affected_dependents = self._affected_dependents(service_id, beliefs)
             score = suspicion * service.criticality + 0.1 * affected_dependents
             reasons = beliefs.explain(service_id)
-            dependency_note = (
-                f"{affected_dependents} dependent service(s) also show suspicion"
-            )
+            dependency_note = f"{affected_dependents} dependent service(s) also show suspicion"
             explanation = "; ".join([*reasons, dependency_note])
             hypotheses.append(
                 Hypothesis(

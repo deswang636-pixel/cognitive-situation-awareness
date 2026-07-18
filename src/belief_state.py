@@ -4,8 +4,7 @@ from dataclasses import dataclass, field
 
 from dependency_graph import DependencyGraph
 from evidence import Evidence, SituationAwarenessStage
-from observation import Observation
-from observation import ObservationType
+from observation import Observation, ObservationType
 
 
 @dataclass
@@ -32,10 +31,7 @@ class BeliefState:
             self._decrease(
                 observation.service_id,
                 (1.0 - observation.severity) * 0.5,
-                (
-                    "contradictory availability observation: "
-                    f"{observation.message}"
-                ),
+                ("contradictory availability observation: " f"{observation.message}"),
                 observation,
                 "contradictory_evidence",
             )

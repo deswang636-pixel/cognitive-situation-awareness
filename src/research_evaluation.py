@@ -1,7 +1,7 @@
 """Research-report evaluation outputs for SAMP scenarios."""
 
-from dataclasses import asdict
 import json
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -39,9 +39,7 @@ def evaluate_scenario(
             "projected_impacts": dict(projected_impacts),
         }
         steps.append(step)
-        hypothesis_evolution.append(
-            {"step": step_number, "hypotheses": step["hypotheses"]}
-        )
+        hypothesis_evolution.append({"step": step_number, "hypotheses": step["hypotheses"]})
 
     result = {
         "scenario": {
@@ -50,8 +48,7 @@ def evaluate_scenario(
         },
         "observations": [_observation_to_dict(item) for item in observations],
         "belief_state_evolution": [
-            {"step": step["step"], "belief_state": step["belief_state"]}
-            for step in steps
+            {"step": step["step"], "belief_state": step["belief_state"]} for step in steps
         ],
         "hypothesis_evolution": hypothesis_evolution,
         "evidence_trace": _evidence_trace(evaluator),
@@ -175,8 +172,11 @@ def _to_markdown(result: dict[str, Any]) -> str:
     lines.append("| Time | Stage | Rule | Source | Target | Delta | Description |")
     lines.append("|---:|---|---|---|---|---:|---|")
     for evidence in result["evidence_trace"]:
+        row = (
+            "| {timestamp} | {stage} | {rule} | {source} | {target} | " "{delta} | {description} |"
+        )
         lines.append(
-            "| {timestamp} | {stage} | {rule} | {source} | {target} | {delta} | {description} |".format(
+            row.format(
                 timestamp=evidence["timestamp"],
                 stage=evidence["stage"],
                 rule=evidence["rule"],

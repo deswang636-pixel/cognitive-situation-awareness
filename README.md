@@ -4,6 +4,10 @@ SAMP is a proof-of-concept computational model developed for Georgia Tech's CS67
 
 Rather than building a production root cause analysis system, SAMP investigates how cognitive science concepts can be translated into computational representations for infrastructure incident diagnosis.
 
+This repository also contains a Quart/PostgreSQL attendance and RSVP management
+web application under `src/attendance_app/`. That app is independent from the
+cognitive modeling prototype and can be run locally or with Docker Compose.
+
 ## Research Question
 
 How can a computational model represent and update situation awareness during incident diagnosis using cognitive representations?
@@ -63,6 +67,80 @@ python scripts/generate_reasoning_traces.py
 
 This writes Markdown traces to `docs/reasoning_traces/`. Each observation is
 expanded as observation, belief update, projection, and hypothesis generation.
+
+## Attendance Web App Startup
+
+### Docker Compose
+
+Start PostgreSQL and the Quart app:
+
+```powershell
+docker compose up --build
+```
+
+The web app is served at `http://localhost:8000`.
+
+The container applies migrations, seeds the default admin, then starts
+Hypercorn:
+
+```text
+alembic upgrade head
+python -m quart --app attendance_app.app:create_app seed
+python -m hypercorn attendance_app.asgi:app --bind 0.0.0.0:8000
+```
+
+Default seeded admin login:
+
+```text
+Email: admin@example.com
+Password: admin123
+```
+
+Health endpoint:
+
+```text
+http://localhost:8000/health
+```
+
+### Local SQLite Development
+
+```powershell
+$env:PYTHONPATH="src"
+$env:DATABASE_URL="sqlite+aiosqlite:///local.db"
+python -m quart --app attendance_app.app:create_app init-db
+python -m quart --app attendance_app.app:create_app seed
+python -m hypercorn attendance_app.asgi:app --bind 127.0.0.1:8000
+```
+
+### Local PostgreSQL Development
+
+Set `DATABASE_URL` to an async SQLAlchemy URL, for example:
+
+```text
+postgresql+asyncpg://samp:samp@localhost:5432/samp
+```
+
+Then run:
+
+```powershell
+alembic upgrade head
+python -m quart --app attendance_app.app:create_app seed
+python -m hypercorn attendance_app.asgi:app --bind 127.0.0.1:8000
+```
+
+### Web App Features
+
+- session-based admin and coach authentication
+- CSRF protection for forms
+- admin coach management
+- student CSV import
+- class creation, coach assignment, and student enrollment
+- session scheduling
+- signed RSVP links and RSVP updates
+- invitation email generation as notification logs
+- coach roster and attendance recording
+- attendance history, reports, CSV export
+- idempotent reminder generation
 
 ## Structure
 

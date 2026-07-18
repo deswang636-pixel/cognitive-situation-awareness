@@ -19,6 +19,8 @@ class Evaluator:
     def __init__(self, graph: DependencyGraph) -> None:
         self.graph = graph
         self.awareness = SituationAwarenessState(graph)
+        assert self.awareness.belief_state is not None
+        self.beliefs: BeliefState
         self.beliefs = self.awareness.belief_state
         self.generator = HypothesisGenerator(graph)
 
@@ -39,9 +41,7 @@ class Evaluator:
         """Load services and observations from a YAML scenario file."""
         scenario = _load_yaml(path)
         services = [_service_from_dict(item) for item in scenario["services"]]
-        observations = [
-            _observation_from_dict(item) for item in scenario.get("observations", [])
-        ]
+        observations = [_observation_from_dict(item) for item in scenario.get("observations", [])]
         return cls(DependencyGraph(services)), observations
 
 

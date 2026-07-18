@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<form method="post" action="{{ url_for('admin.reminders') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit">Generate reminders</button>
+</form>
+<p><a href="{{ url_for('admin.export_attendance') }}">Download attendance CSV</a></p>
+<table>
+  <tr><th>Class</th><th>Session</th><th>Student</th><th>Status</th></tr>
+  {% for row in rows %}
+    <tr><td>{{ row.class }}</td><td>{{ row.session }}</td><td>{{ row.student }}</td><td>{{ row.status }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,7 +1,6 @@
 """Human-readable cognitive reasoning traces for SAMP scenarios."""
 
 from pathlib import Path
-from typing import Any
 
 import yaml
 
@@ -9,7 +8,6 @@ from evaluator import Evaluator
 from evidence import Evidence
 from hypothesis_generator import Hypothesis
 from observation import Observation
-
 
 ARROW = "\u2193"
 
@@ -77,10 +75,7 @@ def generate_all_reasoning_traces(
 ) -> dict[str, dict[str, str]]:
     """Generate Markdown reasoning traces for every scenario YAML file."""
     scenario_paths = sorted(Path(scenario_dir).glob("*.yaml"))
-    return {
-        path.stem: generate_reasoning_trace(path, output_dir)
-        for path in scenario_paths
-    }
+    return {path.stem: generate_reasoning_trace(path, output_dir) for path in scenario_paths}
 
 
 def _format_step(
@@ -136,8 +131,11 @@ def _format_step(
         ]
     )
     for evidence in evidence_records:
+        detail = (
+            "- `{stage}` via `{rule}`: `{source}` changed `{target}` " "by {delta}. {description}"
+        )
         lines.append(
-            "- `{stage}` via `{rule}`: `{source}` changed `{target}` by {delta}. {description}".format(
+            detail.format(
                 stage=evidence.stage,
                 rule=evidence.rule,
                 source=evidence.source_service_id or "",
@@ -162,9 +160,7 @@ def _format_step(
             f"`{observation.service_id}`: {', '.join(f'`{item}`' for item in projection)}."
         )
     else:
-        lines.append(
-            f"No downstream impacts are projected from `{observation.service_id}`."
-        )
+        lines.append(f"No downstream impacts are projected from `{observation.service_id}`.")
 
     lines.extend(
         [
@@ -189,7 +185,7 @@ def _format_step(
 
 
 def _new_evidence_records(evaluator: Evaluator, previous_count: int) -> list[Evidence]:
-    records = []
+    records: list[Evidence] = []
     for service_id in sorted(evaluator.beliefs.evidence_records):
         records.extend(evaluator.beliefs.explain_records(service_id))
     return sorted(records, key=lambda item: (item.timestamp, item.target_service_id))[

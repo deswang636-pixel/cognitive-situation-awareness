@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sessions{% endblock %}
+{% block content %}
+<h1>Sessions</h1>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <select name="class_group_id">
+    {% for class_group in class_groups %}<option value="{{ class_group.id }}">{{ class_group.name }}</option>{% endfor %}
+  </select>
+  <input name="topic" placeholder="Topic" required>
+  <input name="starts_at" type="datetime-local" required>
+  <input name="location" placeholder="Location">
+  <button type="submit">Schedule</button>
+</form>
+<table>
+  <tr><th>Class</th><th>Topic</th><th>Starts</th><th>Invite</th></tr>
+  {% for session_event in sessions %}
+    <tr>
+      <td>{{ session_event.class_group.name }}</td>
+      <td>{{ session_event.topic }}</td>
+      <td>{{ session_event.starts_at }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin.invite_session', session_id=session_event.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Generate invitations</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

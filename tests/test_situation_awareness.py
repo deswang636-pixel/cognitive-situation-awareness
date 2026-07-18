@@ -25,6 +25,7 @@ def test_situation_awareness_state_tracks_observations_and_projection() -> None:
 
     assert state.observations == [observation]
     assert state.projections["database"] == ["api", "web"]
+    assert state.belief_state is not None
     assert state.belief_state.suspicion["database"] == 0.6
 
 

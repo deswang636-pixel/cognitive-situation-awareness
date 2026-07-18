@@ -33,6 +33,7 @@ class SituationAwarenessState:
 
     def comprehend(self, observation: Observation) -> BeliefState:
         """Interpret a perceived cue by updating the belief state."""
+        assert self.belief_state is not None
         self.belief_state.update(observation)
         return self.belief_state
 
@@ -42,6 +43,7 @@ class SituationAwarenessState:
 
     def project_impacts(self, service_id: str) -> list[str]:
         """Return likely downstream impacts for backward-compatible callers."""
+        assert self.belief_state is not None
         impacts = self.belief_state.project_impacts(service_id)
         self.projections[service_id] = impacts
         return impacts

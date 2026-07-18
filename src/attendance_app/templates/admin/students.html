@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<h1>Students</h1>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p>CSV columns: external_id, first_name, last_name, email</p>
+  <textarea name="csv_text" required>external_id,first_name,last_name,email
+S001,Ada,Lovelace,ada@example.com</textarea>
+  <button type="submit">Import CSV</button>
+</form>
+<table>
+  <tr><th>ID</th><th>Name</th><th>Email</th></tr>
+  {% for student in students %}
+    <tr><td>{{ student.external_id }}</td><td>{{ student.full_name }}</td><td>{{ student.email }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

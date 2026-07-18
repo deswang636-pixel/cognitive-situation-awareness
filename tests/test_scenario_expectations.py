@@ -6,7 +6,6 @@ import yaml
 
 from evaluator import Evaluator
 
-
 SCENARIOS = [
     Path("scenarios/database_outage.yaml"),
     Path("scenarios/istio_routing_failure.yaml"),
@@ -27,6 +26,7 @@ def test_scenario_expected_reasoning_process(scenario_path: Path) -> None:
         expected_hypotheses = expected["hypotheses"][index]["top"]
         expected_projections = expected["projections"][index]["projected_impacts"]
 
+        assert evaluator.beliefs is not None
         assert evaluator.beliefs.suspicion == expected_beliefs
         assert [item.service_id for item in hypotheses] == expected_hypotheses
         assert evaluator.awareness.projections == expected_projections

@@ -13,7 +13,6 @@ import yaml
 
 from research_evaluation import evaluate_scenario
 
-
 FIGURE_DPI = 300
 FIGURE_FORMATS = ("png", "pdf")
 
@@ -58,10 +57,7 @@ def generate_all_figures(
 ) -> dict[str, dict[str, list[str]]]:
     """Generate figures for every scenario YAML file."""
     scenario_paths = sorted(Path(scenario_dir).glob("*.yaml"))
-    return {
-        path.stem: generate_scenario_figures(path, output_dir)
-        for path in scenario_paths
-    }
+    return {path.stem: generate_scenario_figures(path, output_dir) for path in scenario_paths}
 
 
 def _plot_dependency_graph(scenario: dict[str, Any]) -> plt.Figure:
@@ -125,10 +121,7 @@ def _plot_belief_state_evolution(evaluation: dict[str, Any]) -> plt.Figure:
 
     fig, ax = plt.subplots(figsize=(6.8, 4.0), constrained_layout=True)
     for service_id in services:
-        values = [
-            item["belief_state"][service_id]
-            for item in evaluation["belief_state_evolution"]
-        ]
+        values = [item["belief_state"][service_id] for item in evaluation["belief_state_evolution"]]
         ax.plot(steps, values, marker="o", linewidth=1.8, label=service_id)
 
     ax.set_title(f"Belief State Evolution: {evaluation['scenario']['name']}", fontsize=11)
@@ -156,8 +149,7 @@ def _plot_hypothesis_evolution(evaluation: dict[str, Any]) -> plt.Figure:
         values = []
         for item in evaluation["hypothesis_evolution"]:
             score_by_service = {
-                hypothesis["service_id"]: hypothesis["score"]
-                for hypothesis in item["hypotheses"]
+                hypothesis["service_id"]: hypothesis["score"] for hypothesis in item["hypotheses"]
             }
             values.append(score_by_service.get(service_id, 0.0))
         ax.plot(steps, values, marker="s", linewidth=1.8, label=service_id)
@@ -174,7 +166,7 @@ def _plot_hypothesis_evolution(evaluation: dict[str, Any]) -> plt.Figure:
 def _plot_situation_awareness_stages(evaluation: dict[str, Any]) -> plt.Figure:
     stages = ["perception", "comprehension", "projection"]
     steps = [step["step"] for step in evaluation["steps"]]
-    counts = {stage: [] for stage in stages}
+    counts: dict[str, list[int]] = {stage: [] for stage in stages}
 
     previous_count = 0
     for step in evaluation["steps"]:
@@ -182,9 +174,7 @@ def _plot_situation_awareness_stages(evaluation: dict[str, Any]) -> plt.Figure:
         new_records = trace[previous_count:]
         previous_count = len(trace)
         for stage in stages:
-            counts[stage].append(
-                sum(1 for record in new_records if record["stage"] == stage)
-            )
+            counts[stage].append(sum(1 for record in new_records if record["stage"] == stage))
 
     fig, ax = plt.subplots(figsize=(6.8, 3.8), constrained_layout=True)
     bottom = [0 for _ in steps]
@@ -203,7 +193,7 @@ def _plot_situation_awareness_stages(evaluation: dict[str, Any]) -> plt.Figure:
             color=colors[stage],
             width=0.62,
         )
-        bottom = [current + added for current, added in zip(bottom, counts[stage])]
+        bottom = [current + added for current, added in zip(bottom, counts[stage], strict=False)]
 
     ax.set_title(
         f"Situation Awareness Stage Trace: {evaluation['scenario']['name']}",

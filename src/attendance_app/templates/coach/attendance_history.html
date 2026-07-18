@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Attendance History{% endblock %}
+{% block content %}
+<h1>Attendance History</h1>
+<table>
+  <tr><th>Session</th><th>Student</th><th>Status</th><th>Recorded</th></tr>
+  {% for row in rows %}
+    <tr><td>{{ row.session_event.topic }}</td><td>{{ row.student.full_name }}</td><td>{{ row.status }}</td><td>{{ row.recorded_at }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
